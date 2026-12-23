@@ -22,7 +22,7 @@ function sumAmounts(items) {
 
 /**
  * مصروفات الفترة: قائمة، وزر إضافة يفتح نموذج فيه السعر والوصف.
- * onTotalChange يبلّغ الصفحة الرئيسية بالمجموع عشان تحسب الصافي.
+ * onTotalChange يبلّغ الصفحة الرئيسية بالمجموع عشان تجمعه مع إجمالي الفترة.
  */
 export default function ExpensesBox({ periodStart, onTotalChange }) {
   const [items, setItems] = useState(null); // null = لسه ما تحمّلت

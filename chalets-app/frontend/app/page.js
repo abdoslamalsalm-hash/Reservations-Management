@@ -137,8 +137,9 @@ export default function DashboardPage() {
     ? summary.chalets.reduce((max, chalet) => Math.max(max, Number(chalet.total)), 0)
     : 0;
 
-  const net =
-    summary && expensesTotal !== null ? Number(summary.grandTotal) - expensesTotal : null;
+  // المجموع الكامل = إجمالي الفترة + المصروفات
+  const fullTotal =
+    summary && expensesTotal !== null ? Number(summary.grandTotal) + expensesTotal : null;
 
   return (
     <div>
@@ -296,12 +297,14 @@ export default function DashboardPage() {
             <div className="value">{formatMoney(summary.grandTotal)} ريال</div>
           </div>
 
-          {/* ===== الصافي = الإجمالي - المصروفات (للفترة المحاسبية فقط) ===== */}
+          {/* ===== إجمالي الفترة + المصروفات (للفترة المحاسبية فقط) ===== */}
           {selectedPeriod && (
-            <div className="net-total">
-              <div className="label">الصافي بعد المصروفات</div>
-              <div className={`value${net < 0 ? " negative" : ""}`}>
-                {net === null ? "…" : <><bdi dir="ltr">{formatMoney(net)}</bdi> ريال</>}
+            <div className="full-total">
+              <div className="label">
+                المجموع الكامل <small>(إجمالي الفترة + المصروفات)</small>
+              </div>
+              <div className="value">
+                {fullTotal === null ? "…" : `${formatMoney(fullTotal)} ريال`}
               </div>
             </div>
           )}

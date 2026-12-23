@@ -455,9 +455,9 @@ button.link-danger:hover {
   color: var(--sand);
 }
 
-/* ===== الصافي بعد المصروفات ===== */
+/* ===== المجموع الكامل: إجمالي الفترة + المصروفات ===== */
 
-.net-total {
+.full-total {
   margin-top: 12px;
   background: var(--sand-soft);
   border: 1px solid var(--line);
@@ -470,20 +470,21 @@ button.link-danger:hover {
   gap: 8px;
 }
 
-.net-total .label {
+.full-total .label {
   font-size: 13px;
   font-weight: 600;
 }
 
-.net-total .value {
+.full-total small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.full-total .value {
   font-family: var(--font-num);
   font-size: 25px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-.net-total .negative {
-  color: var(--clay);
 }
 
 /* ===== الجدول ===== */
