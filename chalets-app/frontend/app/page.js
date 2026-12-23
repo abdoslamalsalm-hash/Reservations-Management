@@ -23,6 +23,9 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // مجموع مصروفات الفترة، يوصلنا من ExpensesBox (null = لسه ما تحمّل)
+  const [expensesTotal, setExpensesTotal] = useState(null);
+
   // النطاق المخصص (اختياري)
   const [useCustomRange, setUseCustomRange] = useState(false);
   const [from, setFrom] = useState("");
@@ -134,6 +137,9 @@ export default function DashboardPage() {
     ? summary.chalets.reduce((max, chalet) => Math.max(max, Number(chalet.total)), 0)
     : 0;
 
+  const net =
+    summary && expensesTotal !== null ? Number(summary.grandTotal) - expensesTotal : null;
+
   return (
     <div>
       <h1>لوحة التحكم</h1>
@@ -144,6 +150,14 @@ export default function DashboardPage() {
           ? `الإيرادات من ${formatDate(from)} إلى ${formatDate(to)}`
           : "إجمالي الإيرادات لكل شاليه"}
       </p>
+
+      {/* ===== المصروفات =====
+          key يخلي الخانة تبدأ من جديد كل ما تغيّرت الفترة */}
+      <ExpensesBox
+        key={selectedStart}
+        periodStart={selectedStart}
+        onTotalChange={setExpensesTotal}
+      />
 
       {/* ===== اختيار الفترة ===== */}
       <div className="panel">
@@ -282,13 +296,14 @@ export default function DashboardPage() {
             <div className="value">{formatMoney(summary.grandTotal)} ريال</div>
           </div>
 
-          {/* ===== المصروفات والصافي (للفترة المحاسبية فقط) ===== */}
+          {/* ===== الصافي = الإجمالي - المصروفات (للفترة المحاسبية فقط) ===== */}
           {selectedPeriod && (
-            <ExpensesBox
-              key={selectedPeriod.start}
-              periodStart={selectedPeriod.start}
-              revenue={summary.grandTotal}
-            />
+            <div className="net-total">
+              <div className="label">الصافي بعد المصروفات</div>
+              <div className={`value${net < 0 ? " negative" : ""}`}>
+                {net === null ? "…" : <><bdi dir="ltr">{formatMoney(net)}</bdi> ريال</>}
+              </div>
+            </div>
           )}
         </>
       )}

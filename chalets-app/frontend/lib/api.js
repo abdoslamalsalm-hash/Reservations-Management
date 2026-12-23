@@ -151,7 +151,7 @@ export async function login(password) {
 }
 
 /** مصروفات فترة محاسبية (periodStart = تاريخ بدايتها) */
-export async function getExpense(periodStart) {
+export async function getExpenses(periodStart) {
   const response = await fetch(`${API_URL}/expenses${buildQuery({ periodStart })}`, {
     cache: "no-store",
     headers: withAuth(),
@@ -159,12 +159,31 @@ export async function getExpense(periodStart) {
   return readResponse(response);
 }
 
-/** حفظ مصروفات الفترة */
-export async function saveExpense(periodStart, amount) {
+/** إضافة مصروف */
+export async function addExpense(periodStart, amount, description) {
   const response = await fetch(`${API_URL}/expenses`, {
+    method: "POST",
+    headers: withAuth({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ periodStart, amount: Number(amount), description }),
+  });
+  return readResponse(response);
+}
+
+/** تعديل مصروف */
+export async function updateExpense(id, periodStart, amount, description) {
+  const response = await fetch(`${API_URL}/expenses/${id}`, {
     method: "PUT",
     headers: withAuth({ "Content-Type": "application/json" }),
-    body: JSON.stringify({ periodStart, amount }),
+    body: JSON.stringify({ periodStart, amount: Number(amount), description }),
+  });
+  return readResponse(response);
+}
+
+/** حذف مصروف */
+export async function deleteExpense(id) {
+  const response = await fetch(`${API_URL}/expenses/${id}`, {
+    method: "DELETE",
+    headers: withAuth(),
   });
   return readResponse(response);
 }

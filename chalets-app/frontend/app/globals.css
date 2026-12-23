@@ -455,6 +455,37 @@ button.link-danger:hover {
   color: var(--sand);
 }
 
+/* ===== الصافي بعد المصروفات ===== */
+
+.net-total {
+  margin-top: 12px;
+  background: var(--sand-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.net-total .label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.net-total .value {
+  font-family: var(--font-num);
+  font-size: 25px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.net-total .negative {
+  color: var(--clay);
+}
+
 /* ===== الجدول ===== */
 
 .table-card {

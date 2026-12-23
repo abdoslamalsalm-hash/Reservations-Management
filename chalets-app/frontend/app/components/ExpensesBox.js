@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getExpense, saveExpense } from "@/lib/api";
+import { getExpenses, addExpense, updateExpense, deleteExpense } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
 import styles from "./ExpensesBox.module.css";
 
@@ -14,39 +14,81 @@ function toNumberText(text) {
     .replace(/^(\d{0,10})(\.\d{0,2})?.*$/, "$1$2");
 }
 
-/** مصروفات الفترة المختارة + الصافي بعد خصمها من الإيرادات */
-export default function ExpensesBox({ periodStart, revenue }) {
-  const [input, setInput] = useState("");
-  const [saved, setSaved] = useState(null); // null = لسه ما انحمّل
+/** مجموع المصروفات (نجمع بالهللات عشان نتفادى أخطاء الكسور) */
+function sumAmounts(items) {
+  const halalas = items.reduce((sum, item) => sum + Math.round(Number(item.amount) * 100), 0);
+  return halalas / 100;
+}
+
+/**
+ * مصروفات الفترة: قائمة، وزر إضافة يفتح نموذج فيه السعر والوصف.
+ * onTotalChange يبلّغ الصفحة الرئيسية بالمجموع عشان تحسب الصافي.
+ */
+export default function ExpensesBox({ periodStart, onTotalChange }) {
+  const [items, setItems] = useState(null); // null = لسه ما تحمّلت
+  const [loadError, setLoadError] = useState("");
+
+  // النموذج: null = مغلق، "new" = إضافة، رقم = تعديل هذا المصروف
+  const [editing, setEditing] = useState(null);
+  const [amount, setAmount] = useState("");
+  const [description, setDescription] = useState("");
   const [saving, setSaving] = useState(false);
-  const [done, setDone] = useState(false);
   const [error, setError] = useState("");
 
+  const [confirmingId, setConfirmingId] = useState(null);
+
+  const total = items === null ? null : sumAmounts(items);
+
   async function load() {
-    setError("");
+    setLoadError("");
     try {
-      const data = await getExpense(periodStart);
-      const amount = Number(data.amount);
-      setSaved(amount);
-      setInput(amount === 0 ? "" : String(amount));
+      const list = await getExpenses(periodStart);
+      if (!Array.isArray(list)) throw new Error("رد غير متوقع");
+      setItems(list);
     } catch (e) {
-      setError("تعذّر تحميل المصروفات");
+      setLoadError("تعذّر تحميل المصروفات");
     }
   }
 
   useEffect(() => {
-    load();
+    if (periodStart) load();
   }, [periodStart]);
+
+  useEffect(() => {
+    onTotalChange(total);
+  }, [total]);
+
+  function openForm(item) {
+    setEditing(item ? item.id : "new");
+    setAmount(item ? String(item.amount) : "");
+    setDescription(item ? item.description : "");
+    setConfirmingId(null);
+    setError("");
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
+
+    if (!(Number(amount) > 0)) {
+      setError("اكتب السعر");
+      return;
+    }
+    if (!description.trim()) {
+      setError("اكتب وصف المصروف");
+      return;
+    }
+
     setSaving(true);
-    setDone(false);
     setError("");
     try {
-      const data = await saveExpense(periodStart, Number(input) || 0);
-      setSaved(Number(data.amount));
-      setDone(true);
+      if (editing === "new") {
+        const added = await addExpense(periodStart, amount, description);
+        setItems((list) => [...list, added]);
+      } else {
+        const updated = await updateExpense(editing, periodStart, amount, description);
+        setItems((list) => list.map((item) => (item.id === updated.id ? updated : item)));
+      }
+      setEditing(null);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -54,48 +96,147 @@ export default function ExpensesBox({ periodStart, revenue }) {
     }
   }
 
-  const net = saved === null ? null : Number(revenue) - saved;
+  async function handleDelete(id) {
+    setSaving(true);
+    setError("");
+    try {
+      await deleteExpense(id);
+      setItems((list) => list.filter((item) => item.id !== id));
+      setConfirmingId(null);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
-    <div className={styles.box}>
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <label htmlFor="expenses">مصروفات الفترة (ريال)</label>
-        <div className={styles.row}>
-          <input
-            id="expenses"
-            type="text"
-            inputMode="decimal"
-            placeholder="0"
-            value={input}
-            disabled={saved === null}
-            onChange={(event) => {
-              setInput(toNumberText(event.target.value));
-              setDone(false);
-            }}
-          />
-          <button type="submit" disabled={saved === null || saving}>
-            {saving ? "جاري الحفظ..." : "حفظ"}
+    <section className={styles.box}>
+      <div className={styles.header}>
+        <div>
+          <h2>المصروفات</h2>
+          {periodStart ? (
+            <span className={styles.total}>
+              {total === null ? "…" : formatMoney(total)} <small>ريال</small>
+            </span>
+          ) : (
+            <span className={styles.hint}>اختر فترة محددة عشان تظهر مصروفاتها</span>
+          )}
+        </div>
+        {items !== null && editing === null && (
+          <button type="button" onClick={() => openForm(null)}>
+            إضافة
+          </button>
+        )}
+      </div>
+
+      {loadError && (
+        <div className={styles.error} role="alert">
+          {loadError}{" "}
+          <button type="button" className="secondary small" onClick={load}>
+            إعادة المحاولة
           </button>
         </div>
-        {done && <span className={styles.done} role="status">تم الحفظ</span>}
-        {error && (
-          <span className={styles.error} role="alert">
-            {error}{" "}
-            {saved === null && (
-              <button type="button" className="secondary small" onClick={load}>
-                إعادة المحاولة
-              </button>
-            )}
-          </span>
-        )}
-      </form>
+      )}
 
-      <div className={styles.net}>
-        <span>الصافي بعد المصروفات</span>
-        <strong className={net < 0 ? styles.negative : ""}>
-          {net === null ? "…" : <><bdi dir="ltr">{formatMoney(net)}</bdi> ريال</>}
-        </strong>
-      </div>
-    </div>
+      {editing !== null && (
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <div className={styles.amountField}>
+            <label htmlFor="expense-amount">السعر (ريال)</label>
+            <input
+              id="expense-amount"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              autoFocus
+              value={amount}
+              onChange={(event) => setAmount(toNumberText(event.target.value))}
+            />
+          </div>
+          <div className={styles.textField}>
+            <label htmlFor="expense-text">الوصف</label>
+            <input
+              id="expense-text"
+              type="text"
+              maxLength={200}
+              placeholder="مثال: فاتورة الكهرباء"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+            />
+          </div>
+          <div className={styles.actions}>
+            <button type="submit" disabled={saving}>
+              {saving ? "جاري الحفظ..." : "حفظ"}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              disabled={saving}
+              onClick={() => {
+                setEditing(null);
+                setError("");
+              }}
+            >
+              إلغاء
+            </button>
+          </div>
+        </form>
+      )}
+
+      {error && <div className={styles.error} role="alert">{error}</div>}
+
+      {items !== null && items.length > 0 && (
+        <ul className={styles.list}>
+          {items.map((item) => (
+            <li key={item.id}>
+              <span className={styles.description}>{item.description}</span>
+              <span className={styles.amount}>
+                {formatMoney(item.amount)} <small>ريال</small>
+              </span>
+              <span className={styles.actions}>
+                {confirmingId === item.id ? (
+                  <>
+                    <button
+                      type="button"
+                      className="danger small"
+                      disabled={saving}
+                      onClick={() => handleDelete(item.id)}
+                    >
+                      تأكيد الحذف
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary small"
+                      onClick={() => setConfirmingId(null)}
+                    >
+                      إلغاء
+                    </button>
+                  </>
+                ) : (
+                  editing === null && (
+                    <>
+                      <button
+                        type="button"
+                        className="secondary small"
+                        onClick={() => openForm(item)}
+                      >
+                        تعديل
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary small"
+                        onClick={() => setConfirmingId(item.id)}
+                      >
+                        حذف
+                      </button>
+                    </>
+                  )
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

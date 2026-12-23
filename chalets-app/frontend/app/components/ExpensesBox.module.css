@@ -1,71 +1,135 @@
 .box {
-  margin-top: 14px;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  overflow: hidden;
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+  margin-bottom: 14px;
 }
 
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 18px 22px;
-}
-
-.form label {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.row {
-  display: flex;
-  gap: 10px;
-}
-
-.row input {
-  flex: 1;
-  min-width: 0;
-  max-width: 260px;
-  padding: 9px 11px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  font-family: var(--font-num);
-  font-size: 16px; /* أقل من 16 يخلي الآيفون يكبّر الشاشة */
-  color: var(--ink);
-  background: var(--card);
-}
-
-.done {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.error {
-  font-size: 13px;
-  color: var(--clay);
-}
-
-.net {
+.header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 18px 22px;
-  background: var(--sand-soft);
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-  font-weight: 600;
+  gap: 12px;
 }
 
-.net strong {
+.header h2 {
+  margin: 0 0 4px;
+}
+
+.total {
   font-family: var(--font-num);
-  font-size: 25px;
+  font-size: 22px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-.negative {
+.box small {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ===== نموذج الإضافة والتعديل ===== */
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.amountField,
+.textField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.amountField {
+  flex: 0 1 150px;
+}
+
+.textField {
+  flex: 1 1 220px;
+}
+
+.form label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.form input[type="text"] {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px; /* أقل من 16 يخلي الآيفون يكبّر الشاشة */
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.error {
+  margin-top: 10px;
+  font-size: 13px;
   color: var(--clay);
+}
+
+/* ===== القائمة ===== */
+
+.list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.description {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .amountField,
+  .textField {
+    flex: 1 1 100%;
+  }
+
+  /* الأزرار تنزل سطر لحالها عشان الوصف ياخذ راحته */
+  .list li {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .list .actions:not(:empty) {
+    flex-basis: 100%;
+  }
 }
