@@ -1,0 +1,71 @@
+.box {
+  margin-top: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 22px;
+}
+
+.form label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+}
+
+.row input {
+  flex: 1;
+  min-width: 0;
+  max-width: 260px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font-family: var(--font-num);
+  font-size: 16px; /* أقل من 16 يخلي الآيفون يكبّر الشاشة */
+  color: var(--ink);
+  background: var(--card);
+}
+
+.done {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.error {
+  font-size: 13px;
+  color: var(--clay);
+}
+
+.net {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 18px 22px;
+  background: var(--sand-soft);
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.net strong {
+  font-family: var(--font-num);
+  font-size: 25px;
+  font-variant-numeric: tabular-nums;
+}
+
+.negative {
+  color: var(--clay);
+}

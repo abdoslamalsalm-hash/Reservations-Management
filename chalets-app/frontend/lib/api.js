@@ -149,3 +149,22 @@ export async function login(password) {
   }
   return response.json();
 }
+
+/** مصروفات فترة محاسبية (periodStart = تاريخ بدايتها) */
+export async function getExpense(periodStart) {
+  const response = await fetch(`${API_URL}/expenses${buildQuery({ periodStart })}`, {
+    cache: "no-store",
+    headers: withAuth(),
+  });
+  return readResponse(response);
+}
+
+/** حفظ مصروفات الفترة */
+export async function saveExpense(periodStart, amount) {
+  const response = await fetch(`${API_URL}/expenses`, {
+    method: "PUT",
+    headers: withAuth({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ periodStart, amount }),
+  });
+  return readResponse(response);
+}

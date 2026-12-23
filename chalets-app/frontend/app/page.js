@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getSummary, getPeriods } from "@/lib/api";
 import { formatMoney, formatDate } from "@/lib/format";
 import DateField from "./components/DateField";
+import ExpensesBox from "./components/ExpensesBox";
 
 /**
  * لوحة التحكم.
@@ -280,6 +281,15 @@ export default function DashboardPage() {
             </div>
             <div className="value">{formatMoney(summary.grandTotal)} ريال</div>
           </div>
+
+          {/* ===== المصروفات والصافي (للفترة المحاسبية فقط) ===== */}
+          {selectedPeriod && (
+            <ExpensesBox
+              key={selectedPeriod.start}
+              periodStart={selectedPeriod.start}
+              revenue={summary.grandTotal}
+            />
+          )}
         </>
       )}
     </div>
